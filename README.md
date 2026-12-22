@@ -32,7 +32,7 @@
 | 구분 | 기술 |
 |---|---|
 | Frontend | React 19, TypeScript, Vite, Ant Design, TanStack Query, React Router, zustand, Recharts |
-| Backend | Java 21, Spring Boot 4.0, Spring Security (JWT, OAuth2 Resource Server), MyBatis |
+| Backend | Java 21, Spring Boot 4.1, Spring Security (JWT, OAuth2 Resource Server), MyBatis |
 | Database | PostgreSQL 17, Flyway |
 | Test | JUnit 5, MockMvc, Testcontainers |
 | Infra | Docker, Docker Compose, Nginx, GitHub Actions, GHCR |
