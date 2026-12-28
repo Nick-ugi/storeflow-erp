@@ -67,7 +67,7 @@ public abstract class RealTransactionTestSupport {
     @AfterEach
     void cleanUp() {
         jdbcTemplate.execute("""
-                TRUNCATE stock_histories, sale_items, sales, purchase_order_items, purchase_orders,
+                TRUNCATE stock_transfer_items, stock_transfers, stock_histories, sale_items, sales, purchase_order_items, purchase_orders,
                          stocks, products, categories, suppliers RESTART IDENTITY
                 """);
         jdbcTemplate.update("DELETE FROM users WHERE username <> 'admin'");
