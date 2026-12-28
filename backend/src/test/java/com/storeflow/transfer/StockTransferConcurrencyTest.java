@@ -1,6 +1,7 @@
 package com.storeflow.transfer;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.storeflow.common.code.Role;
 import com.storeflow.common.exception.BusinessException;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 
 class StockTransferConcurrencyTest extends RealTransactionTestSupport {
 
@@ -66,6 +68,38 @@ class StockTransferConcurrencyTest extends RealTransactionTestSupport {
                 .extracting("errorCode").isEqualTo(ErrorCode.INSUFFICIENT_STOCK);
         assertThat(fx.stockQuantity(storeA, productId)).isEqualTo(3);
         assertThat(fx.stockQuantity(storeB, productId)).isEqualTo(7);
+    }
+
+    @RepeatedTest(10)
+    @DisplayName("A→B와 B→A 이동이 동시에 들어와도 둘 다 성공한다")
+    void oppositeTransfersBothSucceed() throws Exception {
+        jdbcTemplate.update("UPDATE stocks SET quantity = 100");
+
+        var results = runConcurrently(List.of(
+                () -> {
+                    stockTransferService.transfer(storeA, storeB, productId, 10, userId);
+                    return "성공";
+                },
+                () -> {
+                    stockTransferService.transfer(storeB, storeA, productId, 5, userId);
+                    return "성공";
+                }));
+
+        assertThat(results).allMatch(r -> "성공".equals(r));
+        assertThat(fx.stockQuantity(storeA, productId)).isEqualTo(95);
+        assertThat(fx.stockQuantity(storeB, productId)).isEqualTo(105);
+    }
+
+    @Test
+    @DisplayName("입고 저장이 실패하면 먼저 저장한 출고도 함께 취소된다")
+    void rollbackWhenReceivingFails() {
+        jdbcTemplate.update("UPDATE stocks SET quantity = ? WHERE store_id = ?", Integer.MAX_VALUE, storeB);
+
+        assertThatThrownBy(() -> stockTransferService.transfer(storeA, storeB, productId, 7, userId))
+                .isInstanceOf(DataIntegrityViolationException.class);
+
+        assertThat(fx.stockQuantity(storeA, productId)).isEqualTo(10);
+        assertThat(fx.stockQuantity(storeB, productId)).isEqualTo(Integer.MAX_VALUE);
     }
 
 }
