@@ -29,6 +29,14 @@ public record StockChangeCommand(
         return new StockChangeCommand(storeId, changes, StockHistoryType.PURCHASE, ReferenceType.PURCHASE_ORDER, purchaseOrderId, null, processedBy);
     }
 
+    public static StockChangeCommand transferOut(Long storeId, List<StockChange> changes, Long transferId, Long processedBy) {
+        return new StockChangeCommand(storeId, changes, StockHistoryType.TRANSFER_OUT, ReferenceType.STOCK_TRANSFER, transferId, null, processedBy);
+    }
+
+    public static StockChangeCommand transferIn(Long storeId, List<StockChange> changes, Long transferId, Long processedBy) {
+        return new StockChangeCommand(storeId, changes, StockHistoryType.TRANSFER_IN, ReferenceType.STOCK_TRANSFER, transferId, null, processedBy);
+    }
+
     public static StockChangeCommand adjustment(Long storeId, StockChange change, String reason, Long processedBy) {
         return new StockChangeCommand(storeId, List.of(change), StockHistoryType.ADJUSTMENT, null, null, reason, processedBy);
     }

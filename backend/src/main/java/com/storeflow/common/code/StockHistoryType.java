@@ -12,6 +12,10 @@ public enum StockHistoryType {
     /** 입고 (+), 관련 문서: 발주 */
     PURCHASE,
     /** 조정 (±), 관련 문서 없음, 사유 필수 */
-    ADJUSTMENT
+    ADJUSTMENT,
+    /** 이동 출고 (−), 관련 문서: 재고 이동 */
+    TRANSFER_OUT,
+    /** 이동 입고 (+), 관련 문서: 재고 이동 */
+    TRANSFER_IN
 
 }

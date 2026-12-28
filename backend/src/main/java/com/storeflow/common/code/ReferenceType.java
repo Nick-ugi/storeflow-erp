@@ -6,6 +6,7 @@ package com.storeflow.common.code;
 public enum ReferenceType {
 
     SALE,
-    PURCHASE_ORDER
+    PURCHASE_ORDER,
+    STOCK_TRANSFER
 
 }
