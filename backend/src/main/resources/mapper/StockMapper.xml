@@ -23,6 +23,17 @@
            FOR UPDATE OF st
     </select>
 
+    <select id="findStockForTransfer" resultType="com.storeflow.stock.domain.LockedStock">
+        SELECT st.id AS stock_id,
+               st.product_id,
+               p.product_name,
+               st.quantity
+          FROM stocks st
+          JOIN products p ON p.id = st.product_id
+         WHERE st.store_id = #{storeId}
+           AND st.product_id = #{productId}
+    </select>
+
     <update id="updateQuantity">
         UPDATE stocks
            SET quantity = #{quantity},

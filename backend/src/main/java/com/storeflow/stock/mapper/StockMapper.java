@@ -17,6 +17,9 @@ public interface StockMapper {
     /** 매장의 대상 재고 행을 상품 ID 오름차순으로 잠근다. (교착 상태 방지) */
     List<LockedStock> lockStocks(@Param("storeId") Long storeId, @Param("productIds") List<Long> productIds);
 
+    /** 재고 이동용 단건 조회 (잠그지 않음) */
+    LockedStock findStockForTransfer(@Param("storeId") Long storeId, @Param("productId") Long productId);
+
     int updateQuantity(@Param("stockId") Long stockId, @Param("quantity") int quantity, @Param("updatedBy") Long updatedBy);
 
     int insertHistory(StockHistoryInsert history);
