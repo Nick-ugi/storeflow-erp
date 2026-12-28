@@ -32,6 +32,7 @@
           JOIN products p ON p.id = st.product_id
          WHERE st.store_id = #{storeId}
            AND st.product_id = #{productId}
+           FOR UPDATE OF st
     </select>
 
     <update id="updateQuantity">
