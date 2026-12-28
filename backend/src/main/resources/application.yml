@@ -19,7 +19,8 @@ mybatis:
     local-cache-scope: statement
 
 server:
-  port: 8080
+  # 로컬에서 다른 프로그램과 포트가 겹치면 루트 .env의 SERVER_PORT로 바꾼다. (Docker · 운영은 8080)
+  port: ${SERVER_PORT:8080}
 
 management:
   endpoints:
