@@ -16,6 +16,10 @@ public class StockTransferService {
     private final StockMapper stockMapper;
 
     public void transfer(Long fromStoreId, Long toStoreId, Long productId, int quantity, Long userId) {
+        if (fromStoreId.equals(toStoreId)) {
+            throw BusinessException.invalidField("toStoreId", "출발 매장과 도착 매장은 같을 수 없습니다.");
+        }
+
         // 읽기: 데드락을 막기 위해 매장 ID가 작은 쪽부터 잠근다
         LockedStock fromStock;
         LockedStock toStock;

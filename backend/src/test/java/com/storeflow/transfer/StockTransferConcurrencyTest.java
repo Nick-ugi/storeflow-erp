@@ -102,4 +102,14 @@ class StockTransferConcurrencyTest extends RealTransactionTestSupport {
         assertThat(fx.stockQuantity(storeB, productId)).isEqualTo(Integer.MAX_VALUE);
     }
 
+    @Test
+    @DisplayName("출발 매장과 도착 매장이 같으면 거부하고 재고는 바뀌지 않는다")
+    void rejectSameStore() {
+        assertThatThrownBy(() -> stockTransferService.transfer(storeA, storeA, productId, 7, userId))
+                .isInstanceOf(BusinessException.class)
+                .extracting("errorCode").isEqualTo(ErrorCode.VALIDATION_ERROR);
+
+        assertThat(fx.stockQuantity(storeA, productId)).isEqualTo(10);
+    }
+
 }
