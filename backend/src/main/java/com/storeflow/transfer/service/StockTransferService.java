@@ -2,6 +2,7 @@ package com.storeflow.transfer.service;
 
 import com.storeflow.common.exception.BusinessException;
 import com.storeflow.common.exception.ErrorCode;
+import com.storeflow.stock.domain.LockedStock;
 import com.storeflow.stock.mapper.StockMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -15,9 +16,16 @@ public class StockTransferService {
     private final StockMapper stockMapper;
 
     public void transfer(Long fromStoreId, Long toStoreId, Long productId, int quantity, Long userId) {
-        // 읽기
-        var fromStock = stockMapper.findStockForTransfer(fromStoreId, productId);
-        var toStock = stockMapper.findStockForTransfer(toStoreId, productId);
+        // 읽기: 데드락을 막기 위해 매장 ID가 작은 쪽부터 잠근다
+        LockedStock fromStock;
+        LockedStock toStock;
+        if (fromStoreId < toStoreId) {
+            fromStock = stockMapper.findStockForTransfer(fromStoreId, productId);
+            toStock = stockMapper.findStockForTransfer(toStoreId, productId);
+        } else {
+            toStock = stockMapper.findStockForTransfer(toStoreId, productId);
+            fromStock = stockMapper.findStockForTransfer(fromStoreId, productId);
+        }
 
         // 검사
         if (fromStock == null || toStock == null) {
